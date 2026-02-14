@@ -41,3 +41,24 @@ httpServer.listen(PORT, "0.0.0.0", () => {
   console.log(` SOCKET SERVER CORRIENDO EN PUERTO ${PORT}`);
   console.log("========================================\n");
 });
+
+
+io.on("connection", (socket) => {
+  console.log(`Conexión establecida: ${socket.id}`);
+
+  // 1. Unirse a un chat (Sala privada)
+  socket.on("join_room", (roomId) => {
+    socket.join(roomId);
+    console.log(`Usuario ${socket.id} entró a la sala: ${roomId}`);
+  });
+
+  // 2. Enviar mensaje a una sala específica
+  socket.on("send_message", (data) => {
+    // data debe ser: { room: string, author: string, message: string, time: string }
+    socket.to(data.room).emit("receive_message", data);
+  });
+
+  socket.on("disconnect", () => {
+    console.log("Usuario desconectado", socket.id);
+  });
+});
